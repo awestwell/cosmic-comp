@@ -513,12 +513,13 @@ fn blit_from_active_fb(
             Point::new(dst.loc.x, dst.loc.y),
             dst.size.to_logical(1, Transform::Normal).to_physical(1),
         );
-        frame.blit_to(
+        let sync = frame.blit_to(
             &mut fb_tmp,
             dst_phys,
             Rectangle::from_size(dst_phys.size),
             TextureFilter::Linear,
         )?;
+        frame.wait(&sync)?;
         std::mem::drop(fb_tmp);
 
         let mut renderer = frame.renderer();

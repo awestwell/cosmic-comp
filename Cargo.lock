@@ -854,6 +854,7 @@ dependencies = [
  "sanitize-filename",
  "serde",
  "serde_json",
+ "smallvec",
  "smithay",
  "smithay-egui",
  "thiserror 2.0.18",
@@ -4935,7 +4936,7 @@ checksum = "67b1b7a3b5fe4f1376887184045fcf45c69e92af734b7aaddc05fb777b6fbd03"
 [[package]]
 name = "smithay"
 version = "0.7.0"
-source = "git+https://github.com/smithay/smithay.git?rev=85f83ab#85f83ab61711e725aa1f3481df4f4dc5370e925b"
+source = "git+https://github.com/smithay/smithay.git?rev=cc1a0ec#cc1a0ec7321fa0096a838a2e0c097fbcd0085f20"
 dependencies = [
  "aliasable",
  "appendlist",

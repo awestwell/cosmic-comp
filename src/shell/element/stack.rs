@@ -1359,7 +1359,7 @@ impl Decorations<CosmicStackInternal, Message> for DefaultDecorations {
                     cosmic_theme.primary_container_color()
                 };
                 if cosmic_theme.frosted_windows {
-                    background.alpha = cosmic_theme.frosted.alpha();
+                    background.alpha = cosmic_theme.alpha_map.blurred_alpha(cosmic_theme.frosted);
                 }
 
                 iced_widget::container::Style {

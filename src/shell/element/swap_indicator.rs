@@ -109,7 +109,10 @@ impl Program for SwapIndicatorInternal {
         .class(theme::Container::custom(|theme| {
             let mut background = theme.cosmic().accent_color();
             if theme.transparent {
-                background.alpha = theme.cosmic().frosted.alpha();
+                background.alpha = theme
+                    .cosmic()
+                    .alpha_map
+                    .blurred_alpha(theme.cosmic().frosted);
             }
 
             container::Style {

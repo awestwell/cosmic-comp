@@ -70,7 +70,10 @@ impl From<TabBackgroundTheme> for theme::Container<'_> {
                             .component
                             .selected;
                         if theme.cosmic().frosted_windows {
-                            color.alpha = theme.cosmic().frosted.alpha();
+                            color.alpha = theme
+                                .cosmic()
+                                .alpha_map
+                                .blurred_alpha(theme.cosmic().frosted);
                         }
                         color.into()
                     })),
@@ -94,7 +97,10 @@ impl From<TabBackgroundTheme> for theme::Container<'_> {
                             .component
                             .base;
                         if theme.cosmic().frosted_windows {
-                            color.alpha = theme.cosmic().frosted.alpha();
+                            color.alpha = theme
+                                .cosmic()
+                                .alpha_map
+                                .blurred_alpha(theme.cosmic().frosted);
                         }
                         color.into()
                     })),

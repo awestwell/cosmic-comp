@@ -152,4 +152,4 @@ iced_renderer = { git = "https://github.com/pop-os/libcosmic//", branch = "theme
 iced_tiny_skia = { git = "https://github.com/pop-os/libcosmic//", branch = "theme-v2" }
 
 [patch.crates-io]
-smithay = { git = "https://github.com/smithay/smithay.git", rev = "cc1a0ec" }
+smithay = { git = "https://github.com/smithay/smithay.git", rev = "4645e03" }

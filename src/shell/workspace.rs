@@ -262,6 +262,10 @@ pub enum FullscreenRestoreState {
         output: WeakOutput,
         state: FloatingRestoreData,
     },
+    Stack {
+        workspace: WorkspaceHandle,
+        state: StackRestoreData,
+    },
 }
 
 impl FullscreenRestoreState {
@@ -270,6 +274,7 @@ impl FullscreenRestoreState {
             FullscreenRestoreState::Floating { state, .. }
             | FullscreenRestoreState::Sticky { state, .. } => state.was_maximized,
             FullscreenRestoreState::Tiling { state, .. } => state.was_maximized,
+            FullscreenRestoreState::Stack { .. } => false, // TODO
         }
     }
 }
@@ -279,6 +284,7 @@ pub enum WorkspaceRestoreData {
     Fullscreen(Option<FullscreenRestoreData>),
     Tiling(Option<TilingRestoreData>),
     Floating(Option<FloatingRestoreData>),
+    Stack(StackRestoreData),
 }
 
 impl From<ManagedLayer> for WorkspaceRestoreData {
@@ -318,6 +324,14 @@ impl FloatingRestoreData {
 pub struct TilingRestoreData {
     pub state: Option<RestoreTilingState>,
     pub was_maximized: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct StackRestoreData {
+    pub stack: CosmicMapped,
+    pub idx: usize,
+    // TODO use
+    pub is_tiled: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -715,15 +729,16 @@ impl Workspace {
         if let Some(stack) = mapped.stack_ref()
             && stack.len() > 1
         {
-            let idx = stack.surfaces().position(|s| &s == surface);
-            let layer = if self.is_tiled(surface) {
-                ManagedLayer::Tiling
-            } else {
-                ManagedLayer::Floating
-            };
-            return idx
-                .and_then(|idx| stack.remove_idx(idx))
-                .map(|s| (s, layer.into()));
+            let idx = stack.surfaces().position(|s| &s == surface)?;
+            let is_tiled = self.is_tiled(surface);
+            return Some((
+                stack.remove_idx(idx)?,
+                WorkspaceRestoreData::Stack(StackRestoreData {
+                    stack: mapped.clone(),
+                    idx,
+                    is_tiled,
+                }),
+            ));
         }
 
         // we know mapped is no stack with more than one element now,

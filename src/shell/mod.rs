@@ -2592,9 +2592,24 @@ impl Shell {
     pub fn remap_unfullscreened_window(
         &mut self,
         surface: CosmicSurface,
-        state: Option<FullscreenRestoreState>,
+        mut state: Option<FullscreenRestoreState>,
         loop_handle: &LoopHandle<'static, State>,
     ) -> CosmicMapped {
+        if let Some(FullscreenRestoreState::Stack {
+            workspace,
+            state: stack_state,
+        }) = &state
+        {
+            let stack = stack_state.stack.stack_ref().unwrap();
+            if stack.alive() {
+                let idx = stack_state.idx.min(stack.len());
+                stack.add_window(surface, Some(idx), None);
+                return stack_state.stack.clone();
+            } else {
+                state = None;
+            }
+        }
+
         let window = CosmicMapped::from(CosmicWindow::new(
             surface,
             loop_handle.clone(),
@@ -2637,7 +2652,9 @@ impl Shell {
                 workspace
             }
             None => self.workspaces.active_mut(&seat.active_output()).unwrap(),
-            Some(FullscreenRestoreState::Sticky { .. }) => unreachable!(),
+            Some(FullscreenRestoreState::Sticky { .. } | FullscreenRestoreState::Stack { .. }) => {
+                unreachable!()
+            }
         };
         let fullscreen_geometry = workspace.output.geometry().to_local(&workspace.output);
 
@@ -2752,7 +2769,9 @@ impl Shell {
                     }
                 }
             }
-            Some(FullscreenRestoreState::Sticky { .. }) => unreachable!(),
+            Some(FullscreenRestoreState::Sticky { .. } | FullscreenRestoreState::Stack { .. }) => {
+                unreachable!()
+            }
         }
 
         window
@@ -4876,6 +4895,12 @@ impl Shell {
                         tiling_state.map(|state| FullscreenRestoreState::Tiling {
                             workspace: handle,
                             state,
+                        })
+                    }
+                    WorkspaceRestoreData::Stack(stack_state) => {
+                        Some(FullscreenRestoreState::Stack {
+                            workspace: handle,
+                            state: stack_state,
                         })
                     }
                     WorkspaceRestoreData::Fullscreen(_) => unreachable!(),

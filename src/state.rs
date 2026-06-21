@@ -722,6 +722,7 @@ impl State {
                 ManagementCapabilities::Maximize,
                 ManagementCapabilities::Minimize,
                 ManagementCapabilities::MoveToWorkspace,
+                ManagementCapabilities::SetGeometry,
             ],
             client_not_sandboxed,
         );

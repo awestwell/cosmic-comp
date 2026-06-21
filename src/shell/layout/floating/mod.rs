@@ -345,6 +345,28 @@ impl FloatingLayout {
         self.map_internal(mapped, position, None, None)
     }
 
+    /// Move and resize an already-mapped floating window to an explicit geometry.
+    ///
+    /// `position` is in workspace-local coordinates (origin at the output's
+    /// top-left). `size` of `None` keeps the window's current size. The size is
+    /// clamped to the window's min/max and the output's non-exclusive zone by
+    /// `map_internal`, exactly as during normal floating placement.
+    ///
+    /// Does nothing if `mapped` is not currently in this floating layer.
+    pub fn set_geometry(
+        &mut self,
+        mapped: &CosmicMapped,
+        position: Point<i32, Local>,
+        size: Option<Size<i32, Logical>>,
+    ) {
+        if !self.mapped().any(|m| m == mapped) {
+            return;
+        }
+        // Mark as user-positioned so the auto-placement spawn order ignores it.
+        mapped.moved_since_mapped.store(true, Ordering::SeqCst);
+        self.map_internal(mapped.clone(), Some(position), size, None);
+    }
+
     pub fn map_maximized(
         &mut self,
         mapped: CosmicMapped,

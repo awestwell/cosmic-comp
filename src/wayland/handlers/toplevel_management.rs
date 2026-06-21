@@ -5,7 +5,7 @@ use smithay::{
     input::{Seat, pointer::MotionEvent},
     output::Output,
     reexports::wayland_server::DisplayHandle,
-    utils::{Point, Rectangle, SERIAL_COUNTER, Size},
+    utils::{Logical, Point, Rectangle, SERIAL_COUNTER, Size},
     wayland::seat::WaylandFocus,
 };
 
@@ -256,6 +256,47 @@ impl ToplevelManagementHandler for State {
             let seat = shell.seats.last_active().clone();
             shell.toggle_sticky(&seat, &mapped);
         }
+    }
+
+    fn set_geometry(
+        &mut self,
+        _dh: &DisplayHandle,
+        window: &<Self as ToplevelInfoHandler>::Window,
+        _output: Output,
+        x: i32,
+        y: i32,
+        width: i32,
+        height: i32,
+    ) {
+        let mut shell = self.common.shell.write();
+        let Some(surface) = window.wl_surface() else {
+            return;
+        };
+        // Locate the workspace the window currently lives on. Its floating layer
+        // is anchored to that workspace's output, which defines the coordinate
+        // origin; the request's `output` argument is advisory for now.
+        let Some((handle, _)) = shell.workspace_for_surface(&surface) else {
+            return;
+        };
+        let Some(mapped) = shell.element_for_surface(window).cloned() else {
+            return;
+        };
+        let Some(workspace) = shell.workspaces.space_for_handle_mut(&handle) else {
+            return;
+        };
+
+        // Geometry is only meaningful for floating windows; the tiling layout
+        // owns the geometry of tiled windows, so ignore the request for those.
+        if workspace.is_tiled(window) {
+            return;
+        }
+
+        let position = Point::<i32, Local>::from((x, y));
+        // width/height of 0 means "keep current size" (per the protocol).
+        let size = (width > 0 && height > 0)
+            .then(|| Size::<i32, Logical>::from((width, height)));
+
+        workspace.floating_layer.set_geometry(&mapped, position, size);
     }
 }
 
